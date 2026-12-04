@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.6.0-dev.12",
+  "version": "1.6.0-dev.13",
   "patches": [
     {
       "name": "Allow System UI",
@@ -986,7 +986,7 @@
           "title": "Frida Version",
           "description": "Frida release version to download if gadgetPath is not set.",
           "required": false,
-          "type": "kotlin.String",
+          "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "17.30.2",
           "values": null
         },
@@ -995,7 +995,7 @@
           "title": "Local Frida Gadget Path",
           "description": "Optional path to a local arm64-v8a libfrida-gadget.so file (skips download).",
           "required": false,
-          "type": "kotlin.String",
+          "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "",
           "values": null
         },
@@ -1004,7 +1004,7 @@
           "title": "Listen Address",
           "description": "IP address for Frida Gadget listener.",
           "required": false,
-          "type": "kotlin.String",
+          "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "127.0.0.1",
           "values": null
         },
@@ -1013,7 +1013,7 @@
           "title": "Listen Port",
           "description": "TCP port for Frida Gadget listener.",
           "required": false,
-          "type": "kotlin.Int",
+          "type": "int (Kotlin reflection is not available)",
           "default": 27042,
           "values": null
         },
@@ -1022,7 +1022,7 @@
           "title": "Pause on Launch",
           "description": "If true, sets on_load=\"wait\" so Frida must attach before app startup continues.",
           "required": false,
-          "type": "kotlin.Boolean",
+          "type": "boolean (Kotlin reflection is not available)",
           "default": false,
           "values": null
         }
@@ -1434,7 +1434,7 @@
           "title": "Google Maps API Key",
           "description": "Your Google Maps Android SDK API key (leave empty to keep original).",
           "required": false,
-          "type": "kotlin.String",
+          "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "",
           "values": null
         }
