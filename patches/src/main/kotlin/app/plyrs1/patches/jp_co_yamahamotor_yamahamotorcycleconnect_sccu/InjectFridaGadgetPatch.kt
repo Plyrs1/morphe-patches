@@ -11,8 +11,14 @@ import app.plyrs1.patches.shared.Constants.COMPATIBILITY_YCONNECT
 import org.tukaani.xz.XZInputStream
 import org.w3c.dom.Element
 import java.io.File
+import java.io.FileInputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.KeyStore
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
 
 private const val DEFAULT_FRIDA_VERSION = "17.30.2"
 
@@ -132,22 +138,30 @@ private fun resolveFridaGadget(localPath: String, version: String): File {
         return cachedFile
     }
 
-    val url = "https://github.com/frida/frida/releases/download/$version/frida-gadget-$version-android-arm64.so.xz"
     val tempFile = File(cacheDir, "frida-gadget-$version-android-arm64.so.tmp")
+    val resourcePath = "/frida-gadget/frida-gadget-$version-android-arm64.so.xz"
+    val bundledStream = object {}.javaClass.getResourceAsStream(resourcePath)
+    if (bundledStream != null) {
+        try {
+            extractXzToFile(bundledStream, tempFile, cachedFile)
+            return cachedFile
+        } catch (e: Exception) {
+            tempFile.delete()
+            throw PatchException("Failed to extract bundled Frida Gadget $version: ${e.message}", e)
+        }
+    }
+
+    val url = "https://github.com/frida/frida/releases/download/$version/frida-gadget-$version-android-arm64.so.xz"
     try {
         openFollowRedirects(url).use { rawStream ->
-            XZInputStream(rawStream).use { xzStream ->
-                tempFile.outputStream().use { out ->
-                    xzStream.copyTo(out)
-                }
-            }
-        }
-        if (!tempFile.renameTo(cachedFile)) {
-            tempFile.copyTo(cachedFile, overwrite = true)
-            tempFile.delete()
+            extractXzToFile(rawStream, tempFile, cachedFile)
         }
         return cachedFile
     } catch (e: Exception) {
+        tempFile.delete()
+        if (tryCurlDownload(url, tempFile, cachedFile)) {
+            return cachedFile
+        }
         tempFile.delete()
         throw PatchException(
             "Failed to download/extract Frida Gadget $version from $url (or set gadgetPath option): ${e.message}",
@@ -156,9 +170,64 @@ private fun resolveFridaGadget(localPath: String, version: String): File {
     }
 }
 
-private fun openFollowRedirects(urlString: String, maxRedirects: Int = 5) = run {
+private fun extractXzToFile(rawStream: InputStream, tempFile: File, targetFile: File) {
+    rawStream.use { input ->
+        XZInputStream(input).use { xzStream ->
+            tempFile.outputStream().use { out ->
+                xzStream.copyTo(out)
+            }
+        }
+    }
+    if (!tempFile.renameTo(targetFile)) {
+        tempFile.copyTo(targetFile, overwrite = true)
+        tempFile.delete()
+    }
+}
+
+private fun tryCurlDownload(url: String, tempSo: File, cachedFile: File): Boolean {
+    val tempXz = File(tempSo.parentFile, "${cachedFile.name}.xz.tmp")
+    return try {
+        val process = ProcessBuilder("curl", "-fsSL", "-o", tempXz.absolutePath, url)
+            .redirectErrorStream(true)
+            .start()
+        val exitCode = process.waitFor()
+        if (exitCode == 0 && tempXz.isFile && tempXz.length() > 0L) {
+            extractXzToFile(FileInputStream(tempXz), tempSo, cachedFile)
+            true
+        } else {
+            false
+        }
+    } catch (_: Exception) {
+        false
+    } finally {
+        tempXz.delete()
+    }
+}
+
+private fun createSystemSslContextOrNull(): SSLContext? {
+    val candidates = listOf(
+        "/etc/ssl/certs/java/cacerts",
+        "/etc/pki/ca-trust/extracted/java/cacerts"
+    )
+    for (path in candidates) {
+        val file = File(path)
+        if (!file.isFile) continue
+        try {
+            val ks = KeyStore.getInstance(KeyStore.getDefaultType())
+            FileInputStream(file).use { ks.load(it, "changeit".toCharArray()) }
+            val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            tmf.init(ks)
+            return SSLContext.getInstance("TLS").apply { init(null, tmf.trustManagers, null) }
+        } catch (_: Exception) {
+        }
+    }
+    return null
+}
+
+private fun openFollowRedirects(urlString: String, maxRedirects: Int = 5): InputStream {
     var currentUrl = urlString
     var redirects = 0
+    val fallbackSsl = createSystemSslContextOrNull()?.socketFactory
     var connection: HttpURLConnection
     while (true) {
         connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
@@ -166,6 +235,9 @@ private fun openFollowRedirects(urlString: String, maxRedirects: Int = 5) = run 
             connectTimeout = 30_000
             readTimeout = 60_000
             setRequestProperty("User-Agent", "morphe-patches-frida-gadget")
+            if (this is HttpsURLConnection && fallbackSsl != null) {
+                sslSocketFactory = fallbackSsl
+            }
         }
         val status = connection.responseCode
         if (status in 300..399) {
@@ -183,5 +255,5 @@ private fun openFollowRedirects(urlString: String, maxRedirects: Int = 5) = run 
             throw PatchException("HTTP $status downloading $currentUrl")
         }
     }
-    connection.inputStream
+    return connection.inputStream
 }
