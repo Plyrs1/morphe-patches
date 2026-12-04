@@ -29,6 +29,7 @@ patches {
 val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
 
 dependencies {
+    implementation(libs.xz)
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
 
