@@ -1,3 +1,9 @@
+## [1.6.0-dev.12](https://github.com/Plyrs1/morphe-patches/compare/v1.6.0-dev.11...v1.6.0-dev.12) (2026-12-04)
+
+### ✨ New Features
+
+* **jp_co_yamahamotor_yamahamotorcycleconnect_sccu:** add debuggable, optional permissions, and Frida Gadget patches for Y-Connect ([e099c10](https://github.com/Plyrs1/morphe-patches/commit/e099c10852db2e17dca5679b300836f220cc4f86))
+
 ## [1.6.0-dev.11](https://github.com/Plyrs1/morphe-patches/compare/v1.6.0-dev.10...v1.6.0-dev.11) (2026-11-24)
 
 ### 🐛 Bug Fixes

@@ -19,7 +19,7 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0-dev.11](https://github.com/Plyrs1/morphe-patches/releases/tag/v1.6.0-dev.11)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**38 patches** across **8 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.6.0-dev.12](https://github.com/Plyrs1/morphe-patches/releases/tag/v1.6.0-dev.12)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**41 patches** across **9 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 | 6 | [**Pertaminiku**](PATCHES.md#pertaminiku-compertaminiku) | 3 | `1.0.2` | [`com.pertaminiku`](https://play.google.com/store/apps/details?id=com.pertaminiku) |
 | 7 | [**Struk POM**](PATCHES.md#struk-pom-comgarnesappsstrukpom) | 3 | `1.17.057` | [`com.garnesapps.strukpom`](https://play.google.com/store/apps/details?id=com.garnesapps.strukpom) |
 | 8 | [**Struk Pom / SPBU**](PATCHES.md#struk-pom-spbu-comogestudiostrukpertamini) | 3 | `1.2.7` | [`com.ogestudio.strukpertamini`](https://play.google.com/store/apps/details?id=com.ogestudio.strukpertamini) |
+| 9 | [**Y-Connect**](PATCHES.md#y-connect-jpcoyamahamotoryamahamotorcycleconnectsccu) | 3 | `3.9.0` | [`jp.co.yamahamotor.yamahamotorcycleconnect.sccu`](https://play.google.com/store/apps/details?id=jp.co.yamahamotor.yamahamotorcycleconnect.sccu) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
