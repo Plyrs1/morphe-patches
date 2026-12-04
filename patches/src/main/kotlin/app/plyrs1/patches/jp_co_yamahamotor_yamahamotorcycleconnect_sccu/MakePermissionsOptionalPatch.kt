@@ -4,7 +4,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.plyrs1.patches.shared.Constants.COMPATIBILITY_YCONNECT
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -34,7 +36,7 @@ private fun MutableMethod.replaceLastMatchConst(matchIndex: Int, literal: Int) {
 }
 
 @Suppress("unused")
-val makePermissionsOptionalPatch = bytecodePatch(
+val makePermissionsOptionalPatch = patch(
     name = "Optional Permissions",
     description = "Makes all blocking runtime permission checks optional so Y-Connect features remain usable when permissions are denied.",
     default = true

@@ -3,9 +3,10 @@ package app.plyrs1.patches.jp_co_yamahamotor_yamahamotorcycleconnect_sccu
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.intOption
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.stringOption
 import app.plyrs1.patches.shared.Constants.COMPATIBILITY_YCONNECT
 import org.tukaani.xz.XZInputStream
@@ -22,30 +23,13 @@ import javax.net.ssl.TrustManagerFactory
 
 private const val DEFAULT_FRIDA_VERSION = "17.30.2"
 
-private val fridaGadgetBytecodePatch = bytecodePatch(
-    description = "Loads libfrida-gadget.so at the start of SccuApplication.onCreate()."
-) {
-    compatibleWith(COMPATIBILITY_YCONNECT)
-
-    execute {
-        SccuApplicationOnCreateFingerprint.method.addInstructions(
-            0,
-            """
-                const-string v0, "frida-gadget"
-                invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
-            """
-        )
-    }
-}
-
 @Suppress("unused")
-val injectFridaGadgetPatch = resourcePatch(
+val injectFridaGadgetPatch = patch(
     name = "Inject Frida Gadget",
     description = "Embeds libfrida-gadget.so (arm64-v8a) and its config into the APK and loads it in SccuApplication.onCreate().",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_YCONNECT)
-    dependsOn(fridaGadgetBytecodePatch)
 
     val fridaVersion by stringOption(
         key = "fridaVersion",
@@ -88,7 +72,15 @@ val injectFridaGadgetPatch = resourcePatch(
             version = fridaVersion?.trim().takeUnless { it.isNullOrEmpty() } ?: DEFAULT_FRIDA_VERSION
         )
 
-        val targetLib = get("lib/arm64-v8a/libfrida-gadget.so", copy = false)
+        SccuApplicationOnCreateFingerprint.method.addInstructions(
+            0,
+            """
+                const-string v0, "frida-gadget"
+                invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+            """
+        )
+
+        val targetLib = resourceFile("lib/arm64-v8a/libfrida-gadget.so", copy = false)
         targetLib.parentFile?.mkdirs()
         gadgetSource.copyTo(targetLib, overwrite = true)
 
@@ -108,14 +100,14 @@ val injectFridaGadgetPatch = resourcePatch(
             }
         """.trimIndent()
 
-        val targetConfig = get("lib/arm64-v8a/libfrida-gadget.config.so", copy = false)
+        val targetConfig = resourceFile("lib/arm64-v8a/libfrida-gadget.config.so", copy = false)
         targetConfig.parentFile?.mkdirs()
         targetConfig.writeText(configJson)
 
         // Ensure Android PackageManager extracts both libfrida-gadget.so and
         // libfrida-gadget.config.so to nativeLibraryDir on disk.
-        document("AndroidManifest.xml").use { document ->
-            val application = document.getElementsByTagName("application").item(0) as? Element
+        document("AndroidManifest.xml").use { doc ->
+            val application = doc.getElementsByTagName("application").item(0) as? Element
                 ?: throw PatchException("Missing <application> element in AndroidManifest.xml")
             application.setAttribute("android:extractNativeLibs", "true")
         }
