@@ -120,6 +120,20 @@ object Constants {
     )
 
     /**
+     * Compatibility definition for Timemark (com.oceangalaxy.camera.new).
+     */
+    val COMPATIBILITY_TIMEMARK = Compatibility(
+        name = "Timemark",
+        packageName = "com.oceangalaxy.camera.new",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x888840,
+        targets = listOf(
+            AppTarget(version = "v10.0.346"),
+            AppTarget(version = null, isExperimental = true)
+        )
+    )
+
+    /**
      * Generic example compatibility target.
      */
     val COMPATIBILITY_EXAMPLE = Compatibility(
