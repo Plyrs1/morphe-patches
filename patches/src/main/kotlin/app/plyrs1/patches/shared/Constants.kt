@@ -71,6 +71,65 @@ object Constants {
         appIconColor = 0x4B275F,
         targets = listOf(
             AppTarget(version = "4.10.5"),
+            AppTarget(version = "4.11.2"),
+            AppTarget(version = null, isExperimental = true)
+        )
+    )
+
+    /**
+     * Compatibility definition for Android Auto (com.google.android.projection.gearhead).
+     */
+    val COMPATIBILITY_ANDROID_AUTO = Compatibility(
+        name = "Android Auto",
+        packageName = "com.google.android.projection.gearhead",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x1A73E8,
+        targets = listOf(
+            AppTarget(version = "17.7.663654-release"),
+            AppTarget(version = null, isExperimental = true)
+        )
+    )
+
+    /**
+     * Compatibility definition for GajiHub (com.gajihub.app).
+     */
+    val COMPATIBILITY_GAJIHUB = Compatibility(
+        name = "GajiHub",
+        packageName = "com.gajihub.app",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0xE53F6A,
+        targets = listOf(
+            AppTarget(version = "2.0.17"),
+            AppTarget(version = "2.0.14"),
+            AppTarget(version = "2.0.4"),
+            AppTarget(version = null, isExperimental = true)
+        )
+    )
+
+    /**
+     * Compatibility definition for Yamaha Y-Connect (jp.co.yamahamotor.yamahamotorcycleconnect.sccu).
+     */
+    val COMPATIBILITY_YCONNECT = Compatibility(
+        name = "Y-Connect",
+        packageName = "jp.co.yamahamotor.yamahamotorcycleconnect.sccu",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x003399,
+        targets = listOf(
+            AppTarget(version = "3.9.0"),
+            AppTarget(version = null, isExperimental = true)
+        )
+    )
+
+    /**
+     * Compatibility definition for Timemark (com.oceangalaxy.camera.new).
+     */
+    val COMPATIBILITY_TIMEMARK = Compatibility(
+        name = "Timemark",
+        packageName = "com.oceangalaxy.camera.new",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x888840,
+        targets = listOf(
+            AppTarget(version = "v10.0.346"),
             AppTarget(version = null, isExperimental = true)
         )
     )
